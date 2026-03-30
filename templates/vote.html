@@ -1,0 +1,31 @@
+{% extends "base.html" %}
+{% block title %}Cast Vote{% endblock %}
+{% block content %}
+<div class="page-header">
+  <h2>🗳 {{ election.title }}</h2>
+  <p>{{ election.description }}</p>
+</div>
+
+<form method="POST" class="vote-form" id="voteForm">
+  <p class="vote-instruction">Select ONE candidate and confirm your vote. This action is irreversible.</p>
+  <div class="candidate-list">
+    {% for c in candidates %}
+    <label class="candidate-card" for="c{{ c.id }}">
+      <input type="radio" name="candidate_id" id="c{{ c.id }}" value="{{ c.id }}" required />
+      <div class="candidate-info">
+        <div class="candidate-name">{{ c.name }}</div>
+        <div class="candidate-party">{{ c.party }}</div>
+      </div>
+      <div class="candidate-check">✔</div>
+    </label>
+    {% endfor %}
+  </div>
+
+  <div class="vote-confirm">
+    <button type="submit" class="btn btn-primary btn-large" id="submitBtn" onclick="return confirmVote()">
+      Confirm Vote →
+    </button>
+    <a href="{{ url_for('dashboard') }}" class="btn btn-outline">Cancel</a>
+  </div>
+</form>
+{% endblock %}

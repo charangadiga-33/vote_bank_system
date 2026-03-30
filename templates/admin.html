@@ -1,0 +1,116 @@
+{% extends "base.html" %}
+{% block title %}Admin Panel{% endblock %}
+{% block content %}
+<div class="page-header">
+  <h2>⚙️ Admin Control Panel</h2>
+  <p>Manage elections, candidates, and voters.</p>
+</div>
+
+<!-- TAB NAV -->
+<div class="tab-nav">
+  <button class="tab-btn active" onclick="showTab('elections')">Elections</button>
+  <button class="tab-btn" onclick="showTab('candidates')">Candidates</button>
+  <button class="tab-btn" onclick="showTab('voters')">Voters</button>
+</div>
+
+<!-- ELECTIONS TAB  -->
+<div id="tab-elections" class="tab-panel active">
+  <div class="panel-card">
+    <h3>Create Election</h3>
+    <form method="POST" action="{{ url_for('add_election') }}" class="inline-form">
+      <input type="text" name="title" placeholder="Election title" required />
+      <input type="text" name="description" placeholder="Description" />
+      <input type="date" name="start_date" required />
+      <input type="date" name="end_date" required />
+      <button type="submit" class="btn btn-primary">+ Create</button>
+    </form>
+  </div>
+
+  <table class="data-table">
+    <thead>
+      <tr><th>ID</th><th>Title</th><th>Dates</th><th>Status</th><th>Results</th><th>Action</th></tr>
+    </thead>
+    <tbody>
+    {% for el in elections %}
+    <tr>
+      <td>#{{ el.id }}</td>
+      <td>{{ el.title }}</td>
+      <td>{{ el.start_date }} → {{ el.end_date }}</td>
+      <td><span class="badge badge-{{ el.status }}">{{ el.status }}</span></td>
+      <td><a href="{{ url_for('results', election_id=el.id) }}" class="btn btn-sm btn-outline">View</a></td>
+      <td>
+        <a href="{{ url_for('toggle_election', election_id=el.id) }}" class="btn btn-sm {% if el.status=='active' %}btn-danger{% else %}btn-primary{% endif %}">
+          {% if el.status == 'active' %}Close{% else %}Reopen{% endif %}
+        </a>
+      </td>
+    </tr>
+    {% endfor %}
+    </tbody>
+  </table>
+</div>
+
+<!-- CANDIDATES TAB  -->
+<div id="tab-candidates" class="tab-panel">
+  <div class="panel-card">
+    <h3>Add Candidate</h3>
+    <form method="POST" action="{{ url_for('add_candidate') }}" class="inline-form">
+      <input type="text" name="name" placeholder="Candidate name" required />
+      <input type="text" name="party" placeholder="Party name" required />
+      <select name="election_id" required>
+        <option value="">Select Election</option>
+        {% for el in elections %}
+        <option value="{{ el.id }}">{{ el.title }}</option>
+        {% endfor %}
+      </select>
+      <button type="submit" class="btn btn-primary">+ Add</button>
+    </form>
+  </div>
+
+  <table class="data-table">
+    <thead>
+      <tr><th>ID</th><th>Name</th><th>Party</th><th>Election</th><th>Votes</th></tr>
+    </thead>
+    <tbody>
+    {% for c in candidates %}
+    <tr>
+      <td>#{{ c.id }}</td>
+      <td>{{ c.name }}</td>
+      <td>{{ c.party }}</td>
+      <td>{{ c.election_title }}</td>
+      <td><strong>{{ c.vote_count }}</strong></td>
+    </tr>
+    {% endfor %}
+    </tbody>
+  </table>
+</div>
+
+<!-- VOTERS TAB  -->
+<div id="tab-voters" class="tab-panel">
+  <table class="data-table">
+    <thead>
+      <tr><th>ID</th><th>Full Name</th><th>Voter ID</th><th>Constituency</th><th>Age</th><th>Status</th><th>Action</th></tr>
+    </thead>
+    <tbody>
+    {% for v in voters %}
+    <tr>
+      <td>#{{ v.id }}</td>
+      <td>{{ v.full_name }}</td>
+      <td><code>{{ v.voter_id }}</code></td>
+      <td>{{ v.constituency }}</td>
+      <td>{{ v.age }}</td>
+      <td>
+        <span class="badge {% if v.is_active %}badge-active{% else %}badge-closed{% endif %}">
+          {% if v.is_active %}Active{% else %}Disabled{% endif %}
+        </span>
+      </td>
+      <td>
+        <a href="{{ url_for('toggle_voter', user_id=v.id) }}" class="btn btn-sm {% if v.is_active %}btn-danger{% else %}btn-primary{% endif %}">
+          {% if v.is_active %}Disable{% else %}Enable{% endif %}
+        </a>
+      </td>
+    </tr>
+    {% endfor %}
+    </tbody>
+  </table>
+</div>
+{% endblock %}

@@ -1,0 +1,43 @@
+{% extends "base.html" %}
+{% block title %}Results – {{ election.title }}{% endblock %}
+{% block content %}
+<div class="page-header">
+  <h2>📊 Results: {{ election.title }}</h2>
+  <span class="badge {% if election.status == 'active' %}badge-active{% else %}badge-closed{% endif %}">
+    {{ election.status|upper }}
+  </span>
+</div>
+
+<div class="results-container">
+  {% for c in candidates %}
+  {% set pct = ((c.vote_count / total) * 100)|round(1) %}
+  <div class="result-row {% if loop.first %}result-leader{% endif %}">
+    <div class="result-rank">{{ loop.index }}</div>
+    <div class="result-info">
+      <div class="result-name">{{ c.name }}</div>
+      <div class="result-party">{{ c.party }}</div>
+    </div>
+    <div class="result-bar-wrap">
+      <div class="result-bar" style="width: {{ pct }}%"></div>
+    </div>
+    <div class="result-stat">
+      <span class="result-votes">{{ c.vote_count }}</span>
+      <span class="result-pct">{{ pct }}%</span>
+    </div>
+  </div>
+  {% endfor %}
+
+  <div class="result-total">Total Votes Cast: <strong>{{ total }}</strong></div>
+</div>
+
+<div class="page-actions">
+  <a href="{{ url_for('dashboard') }}" class="btn btn-outline">← Back to Dashboard</a>
+  {% if election.status == 'active' %}
+  <button onclick="refreshResults({{ election.id }})" class="btn btn-primary">↻ Refresh</button>
+  {% endif %}
+</div>
+
+<script>
+const electionId = {{ election.id }};
+</script>
+{% endblock %}
